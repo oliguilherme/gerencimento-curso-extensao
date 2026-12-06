@@ -6,6 +6,7 @@ import AppLayout from "./components/layout/AppLayout";
 import AccessDenied from "./pages/AccessDenied";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 import HomeByRole from "./pages/HomeByRole";
+import ProfessorCourse from "./pages/professor/ProfessorCourses";
 
 function App() {
   return (
@@ -15,10 +16,18 @@ function App() {
 
       <Route path="/logout" element={<Logout />} />
 
-      <Route element={<ProtectedRoute allowedRoles={["ADMIN_DEPPI", "PROFESSOR"]} />}>
+      <Route element={<ProtectedRoute allowedRoles={["ADMIN_DEPPI", "PROFESSOR"]} />} >
+        
         <Route element={<AppLayout />}>
+          
           <Route path="/inicio" element={<HomeByRole />} />
+          
+          <Route element={<ProtectedRoute allowedRoles={["PROFESSOR"]} />}>
+            <Route path="/cursos" element={<ProfessorCourse />}></Route>
+          </Route>
+        
         </Route>
+      
       </Route>
 
       <Route path="*" element={<Navigate to="/login" replace />} />
