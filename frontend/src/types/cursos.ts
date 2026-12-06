@@ -22,7 +22,7 @@ export type ModeloOferta =
   | "ONLINE"
   | "HIBRIDO";
 
-export interface Curso {
+export interface CreateCursoPayload {
   id: string;
   createdAt: string;
 
@@ -59,6 +59,10 @@ export interface Curso {
   instituicaoId: string;
 }
 
+export interface CursoCriado {
+  id: string;
+}
+
 export interface CursosPagination {
   page: number;
   limit: number;
@@ -69,6 +73,6 @@ export interface CursosPagination {
 }
 
 export interface ListarMeusCursosResponse {
-  data: Curso[];
+  data: CreateCursoPayload[];
   pagination: CursosPagination;
 }

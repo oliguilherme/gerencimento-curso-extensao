@@ -1,5 +1,6 @@
 import { API_URL } from "../config/api";
 import { apiFetch } from "../lib/apiFetch";
+import type { CreateCursoPayload, CursoCriado } from "../types/cursos";
 
 import type {
   StatusCurso,
@@ -16,6 +17,27 @@ export interface ListarMeusCursosFilters {
   tipo?: TipoCurso;
   tipoAcao?: TipoAcao;
   instituicaoId?: string;
+}
+
+async function parseResponse<T>(response: Response): Promise<T> {
+  const data: unknown = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    let message = "Erro ao realizar operação.";
+
+    if (
+      typeof data === "object" &&
+      data !== null &&
+      "message" in data &&
+      typeof data.message === "string"
+    ) {
+      message = data.message;
+    }
+
+    throw new Error(message);
+  }
+
+  return data as T;
 }
 
 export async function listarMeusCursos(
@@ -79,4 +101,34 @@ export async function listarMeusCursos(
   }
 
   return result as ListarMeusCursosResponse;
+}
+
+export async function criarCurso(
+  data: CreateCursoPayload,
+): Promise<CursoCriado> {
+  const response = await apiFetch(`${API_URL}/cursos`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(data),
+  });
+
+  return parseResponse<CursoCriado>(response);
+}
+
+export async function uploadImagemCurso(
+  cursoId: string,
+  imagem: File,
+): Promise<CursoCriado> {
+  const formData = new FormData();
+
+  formData.append("imagem", imagem);
+
+  const response = await apiFetch(`${API_URL}/cursos/${cursoId}/imagem`, {
+    method: "POST",
+    body: formData,
+  });
+
+  return parseResponse<CursoCriado>(response);
 }

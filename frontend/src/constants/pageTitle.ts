@@ -3,7 +3,7 @@ type AppRoute =
   | "/cursos"
   | "/perfil"
   | "/usuarios"
-  | "cursos/novos";
+  | "/cursos/novos";
 
 const pageTitles: Record<AppRoute, string> = {
   "/inicio": "Início",
