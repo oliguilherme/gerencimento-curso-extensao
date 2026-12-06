@@ -2,13 +2,15 @@ type AppRoute =
   | "/inicio"
   | "/cursos"
   | "/perfil"
-  | "/usuarios";
+  | "/usuarios"
+  | "cursos/novos";
 
 const pageTitles: Record<AppRoute, string> = {
   "/inicio": "Início",
   "/cursos": "Cursos",
   "/perfil": "Perfil",
   "/usuarios": "Usuários",
+  "/cursos/novos": "Novo Curso",
 };
 
 export function isAppRoute(path: string): path is AppRoute {

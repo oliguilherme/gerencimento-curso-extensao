@@ -9,6 +9,8 @@ import CourseFilter from "../../components/professor/CourseFilter";
 
 import type { Curso, CursosPagination } from "../../types/cursos";
 
+import { Link } from "react-router-dom";
+
 import type {
   StatusFilter,
   TipoAcaoFilter,
@@ -36,7 +38,7 @@ export default function ProfessorCourse() {
 
   const [showCreateNotice, setShowCreateNotice] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
-  
+
   useEffect(() => {
     const timeoutId = window.setTimeout(() => {
       setDebouncedSearchTerm(searchTerm.trim());
@@ -54,7 +56,7 @@ export default function ProfessorCourse() {
 
       try {
         const result = await listarMeusCursos({
-          page: currentPage,  
+          page: currentPage,
           limit: COURSES_PER_PAGE,
 
           search: debouncedSearchTerm || undefined,
@@ -110,14 +112,13 @@ export default function ProfessorCourse() {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setShowCreateNotice(true)}
+        <Link
+          to="/cursos/novo" 
           className="inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:opacity-90"
         >
           <Plus size={18} />
           Criar curso
-        </button>
+        </Link>
       </div>
 
       {showCreateNotice && (
@@ -155,35 +156,35 @@ export default function ProfessorCourse() {
           setCurrentPage(1);
         }}
       />
-          {pagination && pagination.total > 0 && (
-            <div className="flex flex-col items-center justify-between gap-4 border-t border-line pt-5 sm:flex-row">
-              <p className="text-sm text-ink-2">
-                Página {pagination.page} de {Math.max(pagination.totalPages, 1)}
-              </p>
+      {pagination && pagination.total > 0 && (
+        <div className="flex flex-col items-center justify-between gap-4 border-t border-line pt-5 sm:flex-row">
+          <p className="text-sm text-ink-2">
+            Página {pagination.page} de {Math.max(pagination.totalPages, 1)}
+          </p>
 
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  disabled={!pagination.hasPreviousPage || isLoading}
-                  onClick={() => setCurrentPage((page) => page - 1)}
-                  className="inline-flex items-center gap-1 rounded-lg border border-line bg-surface px-3 py-2 text-sm font-medium text-ink transition-colors hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  <ChevronLeft size={16} />
-                  Anterior
-                </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              disabled={!pagination.hasPreviousPage || isLoading}
+              onClick={() => setCurrentPage((page) => page - 1)}
+              className="inline-flex items-center gap-1 rounded-lg border border-line bg-surface px-3 py-2 text-sm font-medium text-ink transition-colors hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <ChevronLeft size={16} />
+              Anterior
+            </button>
 
-                <button
-                  type="button"
-                  disabled={!pagination.hasNextPage || isLoading}
-                  onClick={() => setCurrentPage((page) => page + 1)}
-                  className="inline-flex items-center gap-1 rounded-lg border border-line bg-surface px-3 py-2 text-sm font-medium text-ink transition-colors hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  Próxima
-                  <ChevronRight size={16} />
-                </button>
-              </div>
-            </div>
-          )}
+            <button
+              type="button"
+              disabled={!pagination.hasNextPage || isLoading}
+              onClick={() => setCurrentPage((page) => page + 1)}
+              className="inline-flex items-center gap-1 rounded-lg border border-line bg-surface px-3 py-2 text-sm font-medium text-ink transition-colors hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              Próxima
+              <ChevronRight size={16} />
+            </button>
+          </div>
+        </div>
+      )}
 
       {!isLoading && !error && pagination && (
         <p className="text-sm text-ink-2">
@@ -222,8 +223,6 @@ export default function ProfessorCourse() {
               <CourseCard key={course.id} course={course} />
             ))}
           </div>
-
-          
         </>
       )}
 

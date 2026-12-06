@@ -7,6 +7,7 @@ import AccessDenied from "./pages/AccessDenied";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 import HomeByRole from "./pages/HomeByRole";
 import ProfessorCourse from "./pages/professor/ProfessorCourses";
+import ProfessorCreateCourse from "./pages/professor/ProfessorCreateCourse";
 
 function App() {
   return (
@@ -24,6 +25,7 @@ function App() {
           
           <Route element={<ProtectedRoute allowedRoles={["PROFESSOR"]} />}>
             <Route path="/cursos" element={<ProfessorCourse />}></Route>
+            <Route path="/cursos/novo" element={<ProfessorCreateCourse />}></Route>
           </Route>
         
         </Route>
