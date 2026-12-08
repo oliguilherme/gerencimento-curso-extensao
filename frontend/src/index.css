@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap');
 
 /* Tokens do style guide DEPPI (tema claro) */
 @theme {
@@ -48,4 +49,25 @@
     #eceae4 0 10px,
     #f7f6f3 10px 20px
   );
+}
+
+:root {
+  --course-accent: #C2410C;
+  --course-focus: #D97706;
+  --course-error: #B42318;
+
+  --course-text: #1A1A1A;
+  --course-text-secondary: #5C5C5C;
+  --course-text-muted: #6B6B6B;
+
+  --course-background: #FAF9F7;
+  --course-surface: #FFFFFF;
+  --course-surface-secondary: #F1EFEB;
+
+  --course-border: #E4E1DB;
+  --course-border-input: #D3D0C9;
+  --course-input: #FCFBFA;
+
+  --course-warning: #FBF1E6;
+  --course-warning-border: #EBCFB0;
 }

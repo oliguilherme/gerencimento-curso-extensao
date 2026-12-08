@@ -1,6 +1,6 @@
-import { useEffect, useState, useRef, type DragEvent } from "react";
-import { Link } from "react-router-dom";
-import { ArrowLeft, ImagePlus, X, AlertTriangle, Plus } from "lucide-react";
+import { Fragment, useEffect, useState, type DragEvent } from "react";
+import { AlertTriangle, Upload } from "lucide-react";
+import "./ProfessorCreateCourse.css";
 
 type CursoFormData = {
   titulo: string;
@@ -30,39 +30,66 @@ const initialFormData: CursoFormData = {
   dataFim: "",
 };
 
-const inputClass =
-  "w-full rounded-lg border border-[#E5DED6] bg-[#FAF9F7] px-3 py-2.5 text-sm text-[#24201D] outline-none transition placeholder:text-[#9A9189] focus:border-[#C83E08] focus:ring-2 focus:ring-[#C83E08]/10";
+const steps = [
+  {
+    title: "Identificação",
+    description: "Dados da ação e capa",
+  },
+  {
+    title: "Descrição",
+    description: "Apresentação e público",
+  },
+  {
+    title: "Planejamento",
+    description: "Objetivos e metodologia",
+  },
+];
 
-const labelClass = "mb-1.5 block text-sm font-medium text-[#29231F]";
+function OptionalBadge() {
+  return <span className="course-optional">Opcional</span>;
+}
 
-const cardClass = "rounded-xl border border-[#E5DED6] bg-white p-5";
+function RequiredMark() {
+  return (
+    <span className="course-required" aria-hidden="true">
+      *
+    </span>
+  );
+}
 
 export default function ProfessorCreateCourse() {
   const [form, setForm] = useState<CursoFormData>(initialFormData);
-
   const [imagem, setImagem] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [imageError, setImageError] = useState<string | null>(null);
 
-  const previewUrlRef = useRef<string | null>(null);
+  // Por enquanto, somente a primeira etapa está implementada.
+  // Quando as demais etapas forem construídas, este valor poderá voltar a ser um useState.
+  const currentStep = 1;
 
   function handleChange(field: keyof CursoFormData, value: string) {
-    setForm((previous) => ({
-      ...previous,
-      [field]: value,
-    }));
+    setForm((previous) => {
+      // Se a data inicial avançar para depois da data final, limpa a data final.
+      if (
+        field === "dataInicio" &&
+        previous.dataFim &&
+        value &&
+        previous.dataFim < value
+      ) {
+        return { ...previous, dataInicio: value, dataFim: "" };
+      }
+
+      return { ...previous, [field]: value };
+    });
   }
 
-  // Cria uma URL temporária para exibir a imagem selecionada.
+  // A URL temporária é liberada quando a imagem muda ou o componente desmonta.
   useEffect(() => {
-    return () => {
-      if (previewUrlRef.current) {
-        URL.revokeObjectURL(previewUrlRef.current);
-      }
-    };
-  }, []);
+    if (!previewUrl) return;
 
-  // Valida e armazena a imagem escolhida.
+    return () => URL.revokeObjectURL(previewUrl);
+  }, [previewUrl]);
+
   function handleImage(file?: File) {
     if (!file) return;
 
@@ -78,400 +105,364 @@ export default function ProfessorCreateCourse() {
       return;
     }
 
-    // Libera a URL da imagem anterior, se existir.
-    if (previewUrlRef.current) {
-      URL.revokeObjectURL(previewUrlRef.current);
-    }
-
-    // Cria a URL da nova imagem.
-    const url = URL.createObjectURL(file);
-
-    previewUrlRef.current = url;
-
     setImagem(file);
-    setPreviewUrl(url);
+    setPreviewUrl(URL.createObjectURL(file));
     setImageError(null);
   }
 
-  // Permite arrastar uma imagem para a área de capa.
   function handleDrop(event: DragEvent<HTMLLabelElement>) {
     event.preventDefault();
-
-    const file = event.dataTransfer.files[0];
-
-    handleImage(file);
+    handleImage(event.dataTransfer.files[0]);
   }
 
   function removeImage() {
-    if (previewUrlRef.current) {
-      URL.revokeObjectURL(previewUrlRef.current);
-    }
-
-    previewUrlRef.current = null;
-
     setImagem(null);
     setPreviewUrl(null);
     setImageError(null);
   }
 
   return (
-    <div className="mx-auto w-full max-w-7xl space-y-5">
-      {/* Cabeçalho */}
-      <div>
-        <div className="mb-1 flex items-center gap-3">
-          <Link
-            to="/cursos"
-            className="rounded-lg p-1.5 text-[#5B514A] transition hover:bg-[#F0EAE3]"
-            aria-label="Voltar para cursos"
-          >
-            <ArrowLeft size={21} />
-          </Link>
+    <main className="course-page">
+      <header className="course-page__header">
+        <h1>Novo curso</h1>
+        <p>Preencha os dados iniciais da ação de extensão.</p>
+      </header>
 
-          <h1 className="text-[26px] font-semibold tracking-tight text-[#171412]">
-            Novo curso
-          </h1>
-        </div>
-
-        <p className="ml-11 text-sm text-[#6E655E]">
-          O curso é criado com status “Em análise”.
-        </p>
-      </div>
-
-      {/* Aviso institucional */}
-      <div className="flex items-center gap-3 rounded-lg border border-[#F2C99F] bg-[#FFF3E8] px-4 py-3">
-        <AlertTriangle size={17} className="shrink-0 text-[#B9450B]" />
-
-        <p className="text-xs text-[#A63B0A]">
+      <div className="course-notice" role="note">
+        <AlertTriangle className="course-notice__icon" aria-hidden="true" />
+        <span>
           A instituição do curso será definida automaticamente conforme a
           instituição vinculada à sua conta.
+        </span>
+      </div>
+
+      <section className="course-stepper" aria-label="Etapas do cadastro">
+        <p className="course-stepper__progress">
+          Etapa {currentStep} de {steps.length}
         </p>
-      </div>
 
-      {/* Formulário e capa */}
-      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1.75fr)_minmax(280px,1fr)]">
-        {/* Informações */}
-        <section className={cardClass}>
-          <h2 className="mb-5 text-base font-semibold text-[#191613]">
-            Informações
-          </h2>
+        <div className="course-stepper__items">
+          {steps.map((step, index) => {
+            const stepNumber = index + 1;
+            const isCurrent = currentStep === stepNumber;
+            const isCompleted = currentStep > stepNumber;
 
-          <div className="grid grid-cols-1 gap-x-4 gap-y-4 md:grid-cols-2">
-            {/* Nome */}
-            <div className="md:col-span-2">
-              <label htmlFor="titulo" className={labelClass}>
-                Nome do curso *
-              </label>
+            return (
+              <Fragment key={step.title}>
+                <div
+                  className={`course-step ${isCurrent ? "is-current" : ""} ${isCompleted ? "is-completed" : ""}`}
+                  aria-current={isCurrent ? "step" : undefined}
+                >
+                  <div className="course-step__number">
+                    {isCompleted ? "✓" : stepNumber}
+                  </div>
 
-              <input
-                id="titulo"
-                type="text"
-                value={form.titulo}
-                onChange={(event) => handleChange("titulo", event.target.value)}
-                placeholder="Digite o nome do curso"
-                className={inputClass}
-              />
+                  <div className="course-step__text">
+                    <p className="course-step__title">{step.title}</p>
+                    <p className="course-step__description">
+                      {step.description}
+                    </p>
+                  </div>
+                </div>
+
+                {index < steps.length - 1 && (
+                  <div
+                    className={`course-stepper__connector ${isCompleted ? "is-completed" : ""}`}
+                    aria-hidden="true"
+                  />
+                )}
+              </Fragment>
+            );
+          })}
+        </div>
+      </section>
+
+      {currentStep === 1 && (
+        <div className="course-form-grid">
+          <section className="course-card">
+            <h2 className="course-card-title">Informações</h2>
+
+            <div className="course-fields-grid">
+              <div className="course-field course-field--full">
+                <label htmlFor="titulo" className="course-label">
+                  Nome do curso <RequiredMark />
+                </label>
+                <input
+                  id="titulo"
+                  type="text"
+                  className="course-input"
+                  placeholder="Digite o nome do curso"
+                  value={form.titulo}
+                  onChange={(event) =>
+                    handleChange("titulo", event.target.value)
+                  }
+                />
+              </div>
+
+              <div className="course-field">
+                <label htmlFor="tipoAcao" className="course-label">
+                  Tipo de ação <RequiredMark />
+                </label>
+                <select
+                  id="tipoAcao"
+                  className="course-input"
+                  value={form.tipoAcao}
+                  onChange={(event) =>
+                    handleChange("tipoAcao", event.target.value)
+                  }
+                >
+                  <option value="">Selecione</option>
+                  <option value="CURSO">Curso</option>
+                  <option value="EVENTO">Evento</option>
+                  <option value="PROJETO">Projeto</option>
+                  <option value="PROGRAMA">Programa</option>
+                </select>
+              </div>
+
+              <div className="course-field">
+                <label htmlFor="tipo" className="course-label">
+                  Tipo de formação <OptionalBadge />
+                </label>
+                <select
+                  id="tipo"
+                  className="course-input"
+                  value={form.tipo}
+                  onChange={(event) => handleChange("tipo", event.target.value)}
+                >
+                  <option value="">Selecione</option>
+                  <option value="FORMACAO_INICIAL">Formação inicial</option>
+                  <option value="FORMACAO_CONTINUADA">
+                    Formação continuada
+                  </option>
+                </select>
+              </div>
+
+              <div className="course-field">
+                <label htmlFor="areaTematica" className="course-label">
+                  Área temática <RequiredMark />
+                </label>
+                <input
+                  id="areaTematica"
+                  type="text"
+                  className="course-input"
+                  placeholder="Informe a área temática"
+                  value={form.areaTematica}
+                  onChange={(event) =>
+                    handleChange("areaTematica", event.target.value)
+                  }
+                />
+              </div>
+
+              <div className="course-field">
+                <label htmlFor="linhaExtensao" className="course-label">
+                  Linha de extensão <RequiredMark />
+                </label>
+                <input
+                  id="linhaExtensao"
+                  type="text"
+                  className="course-input"
+                  placeholder="Informe a linha de extensão"
+                  value={form.linhaExtensao}
+                  onChange={(event) =>
+                    handleChange("linhaExtensao", event.target.value)
+                  }
+                />
+              </div>
+
+              <div className="course-field">
+                <label htmlFor="localAtuacao" className="course-label">
+                  Local de atuação <RequiredMark />
+                </label>
+                <select
+                  id="localAtuacao"
+                  className="course-input"
+                  value={form.localAtuacao}
+                  onChange={(event) =>
+                    handleChange("localAtuacao", event.target.value)
+                  }
+                >
+                  <option value="">Selecione</option>
+                  <option value="URBANO">Urbano</option>
+                  <option value="RURAL">Rural</option>
+                </select>
+              </div>
+
+              <div className="course-field">
+                <label htmlFor="modeloOferta" className="course-label">
+                  Modelo de oferta <RequiredMark />
+                </label>
+                <select
+                  id="modeloOferta"
+                  className="course-input"
+                  value={form.modeloOferta}
+                  onChange={(event) =>
+                    handleChange("modeloOferta", event.target.value)
+                  }
+                >
+                  <option value="">Selecione</option>
+                  <option value="PRESENCIAL">Presencial</option>
+                  <option value="ONLINE">Online</option>
+                  <option value="HIBRIDO">Híbrido</option>
+                </select>
+              </div>
+
+              <div className="course-field">
+                <label htmlFor="cargaHoraria" className="course-label">
+                  Carga horária <RequiredMark />
+                </label>
+                <div className="course-input-wrapper">
+                  <input
+                    id="cargaHoraria"
+                    type="number"
+                    min="1"
+                    step="1"
+                    className="course-input course-input--with-suffix"
+                    placeholder="0"
+                    value={form.cargaHoraria}
+                    onChange={(event) =>
+                      handleChange("cargaHoraria", event.target.value)
+                    }
+                  />
+                  <span className="course-input-suffix">horas</span>
+                </div>
+              </div>
+
+              <div className="course-field">
+                <label htmlFor="maxBeneficiados" className="course-label">
+                  Número máximo de vagas <RequiredMark />
+                </label>
+                <input
+                  id="maxBeneficiados"
+                  type="number"
+                  min="1"
+                  step="1"
+                  className="course-input"
+                  placeholder="0"
+                  value={form.maxBeneficiados}
+                  onChange={(event) =>
+                    handleChange("maxBeneficiados", event.target.value)
+                  }
+                />
+              </div>
+
+              <div className="course-field">
+                <label htmlFor="dataInicio" className="course-label">
+                  Data de início <RequiredMark />
+                </label>
+                <input
+                  id="dataInicio"
+                  type="date"
+                  className="course-input course-input--date"
+                  value={form.dataInicio}
+                  onChange={(event) =>
+                    handleChange("dataInicio", event.target.value)
+                  }
+                />
+              </div>
+
+              <div className="course-field">
+                <label htmlFor="dataFim" className="course-label">
+                  Data de fim <RequiredMark />
+                </label>
+                <input
+                  id="dataFim"
+                  type="date"
+                  min={form.dataInicio || undefined}
+                  className="course-input course-input--date"
+                  value={form.dataFim}
+                  onChange={(event) =>
+                    handleChange("dataFim", event.target.value)
+                  }
+                />
+              </div>
             </div>
+          </section>
 
-            {/* Instituição */}
-            <div className="md:col-span-2">
-              <label htmlFor="instituicao" className={labelClass}>
-                Instituição
-              </label>
+          <section className="course-card">
+            <h2 className="course-card-title course-card-title--with-badge">
+              Capa <OptionalBadge />
+            </h2>
 
-              <input
-                id="instituicao"
-                type="text"
-                value="Instituição vinculada à sua conta"
-                disabled
-                className={`${inputClass} cursor-not-allowed opacity-80`}
-              />
-            </div>
+            {previewUrl ? (
+              <div className="course-image-preview">
+                <img
+                  src={previewUrl}
+                  alt="Pré-visualização da capa do curso"
+                  className="course-image-preview__image"
+                />
 
-            {/* Tipo de ação */}
-            <div>
-              <label htmlFor="tipoAcao" className={labelClass}>
-                Tipo de ação *
-              </label>
+                <div className="course-image-preview__actions">
+                  <span
+                    className="course-image-preview__filename"
+                    title={imagem?.name}
+                  >
+                    {imagem?.name}
+                  </span>
 
-              <select
-                id="tipoAcao"
-                value={form.tipoAcao}
-                onChange={(event) =>
-                  handleChange("tipoAcao", event.target.value)
-                }
-                className={inputClass}
+                  <div className="course-image-preview__buttons">
+                    <label
+                      htmlFor="imagem"
+                      className="course-button course-button--secondary"
+                    >
+                      Substituir
+                    </label>
+                    <button
+                      type="button"
+                      onClick={removeImage}
+                      className="course-button course-button--danger"
+                    >
+                      Remover
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <label
+                htmlFor="imagem"
+                onDragOver={(event) => event.preventDefault()}
+                onDrop={handleDrop}
+                className="course-upload-area"
               >
-                <option value="">Selecione</option>
-                <option value="CURSO">Curso</option>
-                <option value="EVENTO">Evento</option>
-                <option value="PROJETO">Projeto</option>
-                <option value="PROGRAMA">Programa</option>
-              </select>
-            </div>
-
-            {/* Tipo de formação */}
-            <div>
-              <label htmlFor="tipo" className={labelClass}>
-                Tipo de formação
-              </label>
-
-              <select
-                id="tipo"
-                value={form.tipo}
-                onChange={(event) => handleChange("tipo", event.target.value)}
-                className={inputClass}
-              >
-                <option value="">Selecione</option>
-                <option value="FORMACAO_INICIAL">Formação inicial</option>
-                <option value="FORMACAO_CONTINUADA">Formação continuada</option>
-              </select>
-            </div>
-
-            {/* Área temática */}
-            <div>
-              <label htmlFor="areaTematica" className={labelClass}>
-                Área temática *
-              </label>
-
-              <input
-                id="areaTematica"
-                type="text"
-                value={form.areaTematica}
-                onChange={(event) =>
-                  handleChange("areaTematica", event.target.value)
-                }
-                placeholder="Área temática"
-                className={inputClass}
-              />
-            </div>
-
-            {/* Linha de extensão */}
-            <div>
-              <label htmlFor="linhaExtensao" className={labelClass}>
-                Linha de extensão *
-              </label>
-
-              <input
-                id="linhaExtensao"
-                type="text"
-                value={form.linhaExtensao}
-                onChange={(event) =>
-                  handleChange("linhaExtensao", event.target.value)
-                }
-                placeholder="Linha de extensão"
-                className={inputClass}
-              />
-            </div>
-
-            {/* Local de atuação */}
-            <div>
-              <label htmlFor="localAtuacao" className={labelClass}>
-                Local de atuação *
-              </label>
-
-              <select
-                id="localAtuacao"
-                value={form.localAtuacao}
-                onChange={(event) =>
-                  handleChange("localAtuacao", event.target.value)
-                }
-                className={inputClass}
-              >
-                <option value="">Selecione</option>
-                <option value="URBANO">Urbano</option>
-                <option value="RURAL">Rural</option>
-              </select>
-            </div>
-
-            {/* Modelo de oferta */}
-            <div>
-              <label htmlFor="modeloOferta" className={labelClass}>
-                Modelo de oferta *
-              </label>
-
-              <select
-                id="modeloOferta"
-                value={form.modeloOferta}
-                onChange={(event) =>
-                  handleChange("modeloOferta", event.target.value)
-                }
-                className={inputClass}
-              >
-                <option value="">Selecione</option>
-                <option value="PRESENCIAL">Presencial</option>
-                <option value="ONLINE">Online</option>
-                <option value="HIBRIDO">Híbrido</option>
-              </select>
-            </div>
-
-            {/* Carga horária */}
-            <div>
-              <label htmlFor="cargaHoraria" className={labelClass}>
-                Carga horária (horas) *
-              </label>
-
-              <input
-                id="cargaHoraria"
-                type="number"
-                min="1"
-                value={form.cargaHoraria}
-                onChange={(event) =>
-                  handleChange("cargaHoraria", event.target.value)
-                }
-                placeholder="Ex.: 60"
-                className={inputClass}
-              />
-            </div>
-
-            {/* Vagas */}
-            <div>
-              <label htmlFor="maxBeneficiados" className={labelClass}>
-                Vagas *
-              </label>
-
-              <input
-                id="maxBeneficiados"
-                type="number"
-                min="1"
-                value={form.maxBeneficiados}
-                onChange={(event) =>
-                  handleChange("maxBeneficiados", event.target.value)
-                }
-                placeholder="Ex.: 30"
-                className={inputClass}
-              />
-            </div>
-
-            {/* Data de início */}
-            <div>
-              <label htmlFor="dataInicio" className={labelClass}>
-                Data de início *
-              </label>
-
-              <input
-                id="dataInicio"
-                type="date"
-                value={form.dataInicio}
-                onChange={(event) =>
-                  handleChange("dataInicio", event.target.value)
-                }
-                className={inputClass}
-              />
-            </div>
-
-            {/* Data de fim */}
-            <div>
-              <label htmlFor="dataFim" className={labelClass}>
-                Data de fim *
-              </label>
-
-              <input
-                id="dataFim"
-                type="date"
-                min={form.dataInicio || undefined}
-                value={form.dataFim}
-                onChange={(event) =>
-                  handleChange("dataFim", event.target.value)
-                }
-                className={inputClass}
-              />
-            </div>
-          </div>
-        </section>
-
-        {/* Capa */}
-        <section className={cardClass}>
-          <h2 className="mb-4 text-base font-semibold text-[#191613]">Capa</h2>
-
-          {previewUrl ? (
-            <div className="relative overflow-hidden rounded-lg border border-[#E5DED6]">
-              <img
-                src={previewUrl}
-                alt="Pré-visualização da capa do curso"
-                className="aspect-[3/2] w-full object-cover"
-              />
-
-              <button
-                type="button"
-                onClick={removeImage}
-                className="absolute right-2 top-2 rounded-full bg-white p-2 text-[#6B2710] shadow-md transition hover:bg-[#FFF0E9]"
-                aria-label="Remover imagem"
-              >
-                <X size={17} />
-              </button>
-
-              <p className="truncate px-3 py-2 text-xs text-[#6E655E]">
-                {imagem?.name}
-              </p>
-            </div>
-          ) : (
-            <label
-              htmlFor="imagem"
-              onDragOver={(event) => event.preventDefault()}
-              onDrop={handleDrop}
-              className="flex min-h-[162px] cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-[#D9D0C7] bg-white px-4 py-5 text-center transition hover:border-[#C83E08] hover:bg-[#FFFAF6]"
-            >
-              <span className="mb-2 flex h-11 w-11 items-center justify-center rounded-xl bg-[#F3F0EC] text-[#C83E08]">
-                <ImagePlus size={23} />
-              </span>
-
-              <span className="max-w-[220px] text-sm font-medium text-[#25201C]">
-                Arraste a imagem aqui ou{" "}
-                <span className="font-semibold text-[#C83E08]">
-                  escolha no computador
+                <span className="course-upload-area__icon">
+                  <Upload aria-hidden="true" />
                 </span>
-              </span>
+                <span className="course-upload-area__main-text">
+                  Arraste a imagem aqui ou{" "}
+                  <strong>escolha no computador</strong>
+                </span>
+                <span className="course-upload-area__help-text">
+                  JPG ou PNG · até 5 MB
+                </span>
+              </label>
+            )}
 
-              <span className="mt-2 text-xs text-[#766C64]">
-                JPG ou PNG · até 5 MB
-              </span>
+            <input
+              id="imagem"
+              type="file"
+              accept="image/jpeg,image/png"
+              className="course-file-input"
+              aria-describedby={imageError ? "image-error" : undefined}
+              onChange={(event) => {
+                handleImage(event.currentTarget.files?.[0]);
+                // Permite selecionar novamente o mesmo arquivo.
+                event.currentTarget.value = "";
+              }}
+            />
 
-              <input
-                id="imagem"
-                type="file"
-                accept="image/jpeg,image/png"
-                className="sr-only"
-                onChange={(event) => {
-                  const file = event.currentTarget.files?.[0];
+            {imageError && (
+              <p id="image-error" className="course-image-error" role="alert">
+                {imageError}
+              </p>
+            )}
 
-                  handleImage(file);
-
-                  // Permite selecionar novamente o mesmo arquivo.
-                  event.currentTarget.value = "";
-                }}
-              />
-            </label>
-          )}
-
-          {imageError && (
-            <p className="mt-2 text-xs text-red-600">{imageError}</p>
-          )}
-
-          <p className="mt-4 text-xs leading-relaxed text-[#766C64]">
-            Sem capa, o curso mostra as iniciais do nome.
-          </p>
-        </section>
-      </div>
-
-      {/* Ações */}
-      <div className="flex justify-end gap-2 pb-6">
-        <Link
-          to="/cursos"
-          className="rounded-lg border border-[#D9D1C8] bg-white px-4 py-2.5 text-sm font-medium text-[#28211C] transition hover:bg-[#F7F4F0]"
-        >
-          Cancelar
-        </Link>
-
-        <button
-          type="button"
-          disabled
-          title="O envio será habilitado depois que concluirmos as demais seções."
-          className="flex cursor-not-allowed items-center gap-2 rounded-lg bg-[#C83E08] px-4 py-2.5 text-sm font-semibold text-white opacity-60"
-        >
-          <Plus size={17} />
-          Criar curso
-        </button>
-      </div>
-    </div>
+            {!previewUrl && (
+              <p className="course-image-help">
+                Sem capa, o curso mostra as iniciais do nome.
+              </p>
+            )}
+          </section>
+        </div>
+      )}
+    </main>
   );
 }
