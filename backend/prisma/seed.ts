@@ -109,9 +109,9 @@ const PRIMEIROS = ['Ana','Beatriz','Carlos','Eduardo','Francisca','Helena','Joã
 const SOBRENOMES = ['Silva','Souza','Oliveira','Santos','Lima','Pereira','Costa','Ferreira','Rodrigues','Almeida','Nogueira','Albuquerque','Sousa','Freitas','Barbosa','Ribeiro','Carvalho','Araújo','Martins','Rocha','Gomes','Moreira','Cavalcante','Holanda','Viana','Bezerra','Menezes','Monteiro','Teixeira','Mendes','Lopes','Pinheiro','Fernandes','Duarte','Matos','Alencar','Brito','Chaves','Dantas','Vasconcelos']
 
 const CAMPI = ['Fortaleza', 'Maracanaú', 'Juazeiro do Norte', 'Sobral', 'Crato', 'Iguatu'].map(cidade => ({
-  nome: `IFCE Campus ${cidade}`,
-  sigla: `IFCE-${slug(cidade).replace(/\./g, '').slice(0, 3).toUpperCase()}`,
-  endereco: `Campus ${cidade}, ${cidade} - CE`,
+  nome: 'IFCE',
+  campus: cidade,
+  cidade,
 }))
 const DEPARTAMENTOS = [
   { nome: 'Tecnologia da Informação', sigla: 'TI' },
@@ -169,7 +169,7 @@ const DONOS_FIXOS: { email: string; cota: Partial<Record<StatusCurso, number>> }
 ]
 
 // ─── Helpers de banco ──────────────────────────────────────────────────────
-type Inst = { id: string; sigla: string }
+type Inst = { id: string; sigla: string | null }
 
 async function criarUsuarios(specs: Spec[], papelId: string, insts: Inst[], idade: [number, number]) {
   const hs = await Promise.all(specs.map(s => senhaHash(s.senha))) // antes do map síncrono: mantém a PRNG determinística
@@ -206,7 +206,7 @@ async function criarServidores(
     siape: `${prefixo}${pad(i, 6)}`,
     matricula: `SRV-${prefixo}${pad(i, 4)}`,
     setorSuap: setores[i % setores.length]!,
-    lotacaoSiape: insts[i % insts.length]!.sigla,
+    lotacaoSiape: insts[i % insts.length]!.sigla ?? null,
     situacao: 'ATIVO' as const,
     regimeTrabalho: 'DEDICACAO_EXCLUSIVA' as const,
     jornadaTrabalho: 'INTEGRAL' as const,

@@ -1,7 +1,10 @@
 model Instituicao {
   id        String   @id @default(uuid())
   nome      String
-  sigla     String   @unique
+  sigla     String?   @unique
+  campus    String?
+  cidade    String?
+  cnpj      String?  @unique
   endereco  String?
   ativo     Boolean  @default(true)
   createdAt DateTime @default(now())
