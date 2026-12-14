@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Plus } from "lucide-react";
 
 import PageHeader from "../../components/dashboard/PageHeader";
+import InstituicoesTable from "../../components/instituicoes/InstituicoesTable";
 
 import { listarInstituicoes } from "../../services/instituicoesService";
 
@@ -69,6 +70,10 @@ export default function InstituicoesPage() {
           </button>
         }
       />
+
+      {!error && (
+        <InstituicoesTable instituicoes={instituicoes} loading={loading} />
+      )}
 
       {error && (
         <div className="rounded-lg border border-red-200 bg-surface p-5">
