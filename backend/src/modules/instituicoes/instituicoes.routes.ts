@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { InstituicoesController } from "./instituicoes.controller.js";
 import { authMiddleware } from "../../middlewares/auth.middleware.js";
-import { checkRole, checkPermission } from "../../middlewares/authorization.middleware.js";
+import { checkRole } from "../../middlewares/authorization.middleware.js";
 import { validateZod } from "../../middlewares/validateZod.middleware.js";
 import {
   createInstituicaoSchema,
@@ -16,21 +16,18 @@ router.use(authMiddleware);
 router.get(
   "/",
   checkRole("ADMIN"),
-  checkPermission("instituicao", "read"),
   InstituicoesController.index
 );
 
 router.get(
   "/:id",
   checkRole("ADMIN"),
-  checkPermission("instituicao", "read"),
   InstituicoesController.show
 );
 
 router.post(
   "/",
   checkRole("ADMIN"),
-  checkPermission("instituicao", "create"),
   validateZod(createInstituicaoSchema, "body"),
   InstituicoesController.create
 );
@@ -38,7 +35,6 @@ router.post(
 router.patch(
   "/:id",
   checkRole("ADMIN"),
-  checkPermission("instituicao", "update"),
   validateZod(updateInstituicaoSchema, "body"),
   InstituicoesController.update
 );
@@ -46,7 +42,6 @@ router.patch(
 router.patch(
   "/:id/status",
   checkRole("ADMIN"),
-  checkPermission("instituicao", "update"),
   validateZod(toggleAtivoSchema, "body"),
   InstituicoesController.setAtivo
 );
@@ -54,7 +49,6 @@ router.patch(
 router.delete(
   "/:id",
   checkRole("ADMIN"),
-  checkPermission("instituicao", "delete"),
   InstituicoesController.remove
 );
 
