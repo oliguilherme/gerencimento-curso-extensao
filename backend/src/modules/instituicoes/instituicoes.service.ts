@@ -36,13 +36,26 @@ export class InstituicoesService {
     return instituicao;
   }
 
-  static async create(data: CreateInstituicaoDTO) {
-    const siglaExists = await prisma.instituicao.findUnique({
-      where: { sigla: data.sigla },
-    });
+  // Garante que o CNPJ não pertence a outra instituição.
+  private static async assertCnpjDisponivel(cnpj: string, ignorarId?: string) {
+    const existente = await prisma.instituicao.findUnique({ where: { cnpj } });
 
-    if (siglaExists) {
-      throw new AppError("Já existe uma instituição com esta sigla.", 409);
+    if (existente && existente.id !== ignorarId) {
+      throw new AppError("Já existe uma instituição com este CNPJ.", 409);
+    }
+  }
+
+  static async create(data: CreateInstituicaoDTO) {
+    await this.assertCnpjDisponivel(data.cnpj);
+
+    if (data.sigla) {
+      const siglaExists = await prisma.instituicao.findUnique({
+        where: { sigla: data.sigla },
+      });
+
+      if (siglaExists) {
+        throw new AppError("Já existe uma instituição com esta sigla.", 409);
+      }
     }
 
     return prisma.instituicao.create({ data: stripUndefined(data) as any });
@@ -50,6 +63,10 @@ export class InstituicoesService {
 
   static async update(id: string, data: UpdateInstituicaoDTO) {
     await this.getById(id);
+
+    if (data.cnpj) {
+      await this.assertCnpjDisponivel(data.cnpj, id);
+    }
 
     if (data.sigla) {
       const siglaExists = await prisma.instituicao.findUnique({

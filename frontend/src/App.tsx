@@ -6,6 +6,7 @@ import AppLayout from "./components/layout/AppLayout";
 import AccessDenied from "./pages/AccessDenied";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 import HomeByRole from "./pages/HomeByRole";
+import InstituicoesPage from "./pages/admin/InstituicoesPage";
 import ProfessorCourse from "./pages/professor/ProfessorCourses";
 import ProfessorCreateCourse from "./pages/professor/ProfessorCreateCourse";
 
@@ -30,6 +31,12 @@ function App() {
         
         </Route>
       
+      </Route>
+      
+      <Route element={<ProtectedRoute allowedRoles={["ADMIN", "ADMIN_DEPPI"]} />}>
+        <Route element={<AppLayout />}>
+          <Route path="/instituicoes" element={<InstituicoesPage />} />
+        </Route>
       </Route>
 
       <Route path="*" element={<Navigate to="/login" replace />} />
