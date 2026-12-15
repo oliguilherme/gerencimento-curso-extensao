@@ -15,7 +15,7 @@ router.use(authMiddleware);
 
 router.get(
   "/",
-  checkRole("ADMIN"),
+  checkRole("ADMIN", "ADMIN_DEPPI"),
   InstituicoesController.index
 );
 
