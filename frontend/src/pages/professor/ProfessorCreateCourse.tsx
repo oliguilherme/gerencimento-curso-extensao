@@ -16,6 +16,7 @@ type CursoFormData = {
   dataFim: string;
 };
 
+
 const initialFormData: CursoFormData = {
   titulo: "",
   tipoAcao: "",
